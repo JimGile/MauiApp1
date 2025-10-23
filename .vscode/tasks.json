@@ -1,0 +1,85 @@
+{
+    // Combined tasks.json with the project's existing tasks plus a new task to run the all-in-one script
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run MAUI Android: publish -> sign -> install -> run",
+            "type": "shell",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}\\.vscode\\scripts\\install_and_run_android_allinone.ps1"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "detail": "Publishes the MAUI Android app, optionally repacks, signs, installs to emulator/device and captures logs."
+        },
+        {
+            "label": "dotnet: restore",
+            "type": "shell",
+            "command": "dotnet restore",
+            "presentation": { "reveal": "silent", "echo": false },
+            "problemMatcher": []
+        },
+        {
+            "label": "dotnet: workload restore",
+            "type": "shell",
+            "command": "dotnet workload restore",
+            "presentation": { "reveal": "silent" },
+            "problemMatcher": []
+        },
+        {
+            "label": "dotnet: build (Windows)",
+            "type": "shell",
+            "command": "dotnet build \"${workspaceFolder}/MauiApp1/MauiApp1.csproj\" -f net9.0-windows10.0.19041.0 -c Debug",
+            "group": { "kind": "build", "isDefault": true },
+            "presentation": { "reveal": "always" },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "dotnet: run (Windows)",
+            "type": "shell",
+            "command": "dotnet run --project \"${workspaceFolder}/MauiApp1/MauiApp1.csproj\" -f net9.0-windows10.0.19041.0 -c Debug",
+            "group": "none",
+            "presentation": { "reveal": "always" },
+            "problemMatcher": []
+        },
+        {
+            "label": "dotnet: build (Android)",
+            "type": "shell",
+            "command": "dotnet build \"${workspaceFolder}/MauiApp1/MauiApp1.csproj\" -f net9.0-android -c Debug",
+            "group": "none",
+            "presentation": { "reveal": "always" },
+            "problemMatcher": "$msCompile"
+        },
+    
+        {
+            "label": "Run built exe (Windows) - direct",
+            "type": "shell",
+            "command": "powershell -NoProfile -Command \"& '${workspaceFolder}\\MauiApp1\\bin\\Debug\\net9.0-windows10.0.19041.0\\win10-x64\\MauiApp1.exe'\"",
+            "group": "none",
+            "presentation": { "reveal": "always" },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "jdkPath",
+            "type": "promptString",
+            "description": "Optional path to JDK to use for this task (leave blank to use default C:\\Android\\jdk or system JAVA_HOME)",
+            "default": ""
+        }
+    ]
+}
